@@ -130,6 +130,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   deploy:
+    permissions:
+      id-token: write
     runs-on: ubuntu-latest
     needs: ci
     if: |
@@ -151,5 +153,10 @@ jobs:
       - name: Pack
         run: dotnet pack Src/SqliteMcp.csproj -c Release --no-restore
 
-      - name: Deploy to NuGet
-        run: dotnet nuget push Src/bin/Release/*.nupkg --api-key ${{ secrets.NUGET_APIKEY }} --source https://api.nuget.org/v3/index.json
+      - name: NuGet login
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: anuraj
+      - name: NuGet push
+        run: dotnet nuget push Src/bin/Release/*.nupkg --api-key ${{steps.login.outputs.NUGET_API_KEY}} --source https://api.nuget.org/v3/index.json
