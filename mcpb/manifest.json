@@ -1,7 +1,7 @@
 {
   "manifest_version": "0.2",
   "name": "SqliteMcp",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "MCP server for SQLite database operations",
   "long_description": "MCP server for inspecting and managing SQLite databases. Supports SQL queries, record operations, Excel export, interactive execution plans and visualizations, and a database operations skill.",
   "author": {

@@ -29,7 +29,7 @@ builder.Services
         options.ServerInfo = new Implementation
         {
             Name = "Sqlite MCP Server",
-            Version = "1.1.0"
+            Version = "1.2.1"
         };
         options.Capabilities = new ServerCapabilities
         {
