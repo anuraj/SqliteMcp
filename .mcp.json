@@ -1,0 +1,16 @@
+{
+	"mcpServers": {
+		"sqlitemcp": {
+			"type": "stdio",
+			"command": "dotnet",
+			"args": [
+				"run",
+				"--project",
+				"../SqliteMcp/Src/SqliteMcp.csproj"
+			],
+			"env": {
+				"SQLITE_DB_PATH": "C:\\TechXchange\\database\\Chinook_Sqlite.sqlite"
+			}
+		}
+	}
+}

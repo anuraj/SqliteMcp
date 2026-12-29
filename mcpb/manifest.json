@@ -1,9 +1,9 @@
 {
   "manifest_version": "0.2",
   "name": "SqliteMcp",
-  "version": "1.0.8",
+  "version": "1.2.0",
   "description": "MCP server for SQLite database operations",
-  "long_description": "MCP server for SQLite database operations. Enables AI agents and LLMs to interact with SQLite databases through a standardized MCP interface.",
+  "long_description": "MCP server for inspecting and managing SQLite databases. Supports SQL queries, record operations, Excel export, interactive execution plans and visualizations, and a database operations skill.",
   "author": {
     "name": "anuraj",
     "email": "anuraj@anuraj.dev",
@@ -42,21 +42,38 @@
     },
     {
       "name": "read_records",
-      "description": "Read records from a table with optional conditions, limit, and offset"
+      "description": "Read records from a table with optional conditions (column/value pairs matched with AND), limit, and offset"
     },
     {
       "name": "update_records",
-      "description": "Update records in a table based on conditions with specified column values"
+      "description": "Update records in a table matching given conditions (column/value pairs) with new column values"
     },
     {
       "name": "delete_records",
-      "description": "Delete records from a table based on conditions"
+      "description": "Delete records from a table matching given conditions (column/value pairs)"
     },
     {
       "name": "execute_query",
       "description": "Execute a SQL query against the database with optional parameter values and return the results"
+    },
+    {
+      "name": "export_tables_to_excel",
+      "description": "Export specified tables to an Excel file. Returns the path to the generated Excel file."
+    },
+    {
+      "name": "execution_plan",
+      "description": "Get the execution plan for a SQL query."
+    },
+    {
+      "name": "visualize",
+      "description": "Get the Visualization for a SQL query."
     }
   ],
+  "compatibility": {
+    "platforms": [
+      "win32"
+    ]
+  },
   "user_config": {
     "SQLITE_DB_PATH": {
       "type": "file",

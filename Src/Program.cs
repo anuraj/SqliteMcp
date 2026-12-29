@@ -3,11 +3,12 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Extensions.Apps;
+using ModelContextProtocol.Extensions.Skills;
 using ModelContextProtocol.Extensions.Tasks;
 using ModelContextProtocol.Protocol;
 
 var builder = Host.CreateApplicationBuilder(args);
-
+var skillsRoot = Path.Combine(AppContext.BaseDirectory, "Skills");
 var databasePath = Environment.GetEnvironmentVariable("SQLITE_DB_PATH") ??
     builder.Configuration["SQLITE_DB_PATH"] ??
     throw new InvalidOperationException("Environment variable SQLITE_DB_PATH is not set.");
@@ -40,6 +41,7 @@ builder.Services
     .WithToolsFromAssembly()
     .WithResourcesFromAssembly()
     .WithTasks(store)
-    .WithMcpApps();
+    .WithMcpApps()
+    .WithSkillsFromSubdirectories(skillsRoot);
 
 await builder.Build().RunAsync();

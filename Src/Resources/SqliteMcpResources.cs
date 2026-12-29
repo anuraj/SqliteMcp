@@ -19,5 +19,17 @@ namespace SqliteMcp.Resources
         [Description("Interactive SQLite Query visualization UI")]
         public static string GetSqliteVisualizeUi() =>
             File.ReadAllText(Path.Combine(UiDir, "visualize.html"));
+
+        [McpServerResource(
+            UriTemplate = "skill://sqlite-database/SKILL.md",
+            Name = "sqlite-database-skill",
+            MimeType = "text/markdown")]
+        [Description("Operational playbook for querying and managing the SQLite database.")]
+        public static string GetSqliteSkill()
+        {
+            var path = Path.Combine(AppContext.BaseDirectory, "Skills", "sqlite-database", "SKILL.md");
+            return File.ReadAllText(path);
+        }
+
     }
 }

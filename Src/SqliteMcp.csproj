@@ -13,12 +13,13 @@
     <PublishSingleFile>true</PublishSingleFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageId>SqliteMcp</PackageId>
-    <PackageVersion>1.1.0</PackageVersion>
+    <PackageVersion>1.2.0</PackageVersion>
     <PackageTags>AI; MCP; server; stdio</PackageTags>
     <Description>MCP server for Sqlite database operations.</Description>
     <Authors>Anuraj</Authors>
     <ProjectUrl>https://github.com/anuraj/SqliteMcp</ProjectUrl>
     <RepositoryUrl>https://github.com/anuraj/SqliteMcp</RepositoryUrl>
+    <NoWarn>$(NoWarn);MCPEXP001;MCPEXP005</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -27,11 +28,13 @@
     <PackageReference Include="Microsoft.Extensions.Hosting" />
     <PackageReference Include="ModelContextProtocol" />
     <PackageReference Include="ModelContextProtocol.Extensions.Apps" />
+    <PackageReference Include="ModelContextProtocol.Extensions.Skills" />
     <PackageReference Include="ModelContextProtocol.Extensions.Tasks" />
   </ItemGroup>
   <ItemGroup>
     <None Include="..\README.md" Pack="true" PackagePath="/" />
     <None Include="..\.mcp\server.json" Pack="true" PackagePath="/.mcp/" />
+    <None Update="Skills\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="UI\*.html" CopyToOutputDirectory="PreserveNewest" />
