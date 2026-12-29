@@ -32,7 +32,7 @@ if (-not (Test-Path $libDir)) {
 Add-Type -Path (Join-Path $libDir "Microsoft.Data.Sqlite.dll")
 Add-Type -Path (Join-Path $libDir "Microsoft.Data.SqlClient.dll")
 
-function Map-SqliteTypeToSqlServer {
+function Convert-SqliteTypeToSqlServer {
     param([string]$SqliteType, [bool]$IsPk)
     $t = $SqliteType.ToUpperInvariant()
 
@@ -79,7 +79,7 @@ try {
             $notNull = ($pReader.GetInt32(3) -eq 1)
             $isPk = ($pReader.GetInt32(5) -gt 0)
 
-            $mappedType = Map-SqliteTypeToSqlServer -SqliteType $rawType -IsPk $isPk
+            $mappedType = Convert-SqliteTypeToSqlServer -SqliteType $rawType -IsPk $isPk
             $columns.Add(@{
                 Name    = $colName
                 SqlType = $mappedType
