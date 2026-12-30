@@ -21,13 +21,13 @@ namespace SqliteMcp.Resources
             File.ReadAllText(Path.Combine(UiDir, "visualize.html"));
 
         [McpServerResource(
-            UriTemplate = "skill://sqlite-database/SKILL.md",
-            Name = "sqlite-database-skill",
+            UriTemplate = "skill://sqlite-to-sqlserver/SKILL.md",
+            Name = "sqlite-to-sqlserver",
             MimeType = "text/markdown")]
-        [Description("Operational playbook for querying and managing the SQLite database.")]
+        [Description("Operational playbook for migrating SQLite databases to SQL Server.")]
         public static string GetSqliteSkill()
         {
-            var path = Path.Combine(AppContext.BaseDirectory, "Skills", "sqlite-database", "SKILL.md");
+            var path = Path.Combine(AppContext.BaseDirectory, "Skills", "sqlite-to-sqlserver", "SKILL.md");
             return File.ReadAllText(path);
         }
 

@@ -503,6 +503,56 @@ public class ToolsTests : IDisposable
         }
     }
 
+    [Fact]
+    public async Task ExportTablesToExcel_NoTablesExportsAllUserTables()
+    {
+        CreateProductsTable();
+        Execute("CREATE TABLE Orders (Id INTEGER PRIMARY KEY)");
+        SeedProducts();
+
+        var exportPath = await _tools.ExportTablesToExcel("", CancellationToken.None);
+
+        try
+        {
+            Assert.True(File.Exists(exportPath));
+            using var workbook = new ClosedXML.Excel.XLWorkbook(exportPath);
+            Assert.Contains("Products", workbook.Worksheets.Select(sheet => sheet.Name));
+            Assert.Contains("Orders", workbook.Worksheets.Select(sheet => sheet.Name));
+        }
+        finally
+        {
+            if (File.Exists(exportPath))
+            {
+                Directory.Delete(Path.GetDirectoryName(exportPath)!, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task ExportTablesToExcel_SemicolonSeparatedTablesExportsBoth()
+    {
+        CreateProductsTable();
+        Execute("CREATE TABLE Orders (Id INTEGER PRIMARY KEY)");
+
+        var exportPath = await _tools.ExportTablesToExcel("Products; Orders", CancellationToken.None);
+
+        try
+        {
+            Assert.True(File.Exists(exportPath));
+            using var workbook = new ClosedXML.Excel.XLWorkbook(exportPath);
+            Assert.Equal(2, workbook.Worksheets.Count);
+            Assert.Contains(workbook.Worksheets, sheet => sheet.Name == "Products");
+            Assert.Contains(workbook.Worksheets, sheet => sheet.Name == "Orders");
+        }
+        finally
+        {
+            if (File.Exists(exportPath))
+            {
+                Directory.Delete(Path.GetDirectoryName(exportPath)!, recursive: true);
+            }
+        }
+    }
+
     // ── ExecutionPlan ──────────────────────────────────────────────────────
 
     [Fact]
@@ -557,5 +607,60 @@ public class ToolsTests : IDisposable
         Assert.Equal(1.99, values[0], precision: 2);
         Assert.Equal(0.99, values[1], precision: 2);
         Assert.Equal(3.49, values[2], precision: 2);
+    }
+
+    [Fact]
+    public async Task Visualize_MultipleValueColumns_ReturnsAllDatasets()
+    {
+        CreateWeirdProductsTable();
+        SeedWeirdProducts();
+
+        var result = await _tools.Visualize(
+            "SELECT [Display Name], [Unit Price], 0 AS ZeroValue FROM WeirdProducts",
+            "Scatter",
+            CancellationToken.None);
+
+        Assert.True(result.StructuredContent.HasValue);
+        var chart = result.StructuredContent.Value;
+        Assert.Equal("Scatter", chart.GetProperty("chartType").GetString());
+
+        var datasets = chart.GetProperty("data").GetProperty("datasets").EnumerateArray().ToList();
+        Assert.Equal(2, datasets.Count);
+        Assert.Equal("Unit Price", datasets[0].GetProperty("label").GetString());
+        Assert.Equal("ZeroValue", datasets[1].GetProperty("label").GetString());
+    }
+
+    [Fact]
+    public async Task Visualize_NullValue_ReturnsNullDatasetValue()
+    {
+        CreateProductsTable();
+        Execute("INSERT INTO Products (Name, Price) VALUES ('Banana', NULL)");
+
+        var result = await _tools.Visualize(
+            "SELECT Name, Price FROM Products",
+            "Line",
+            CancellationToken.None);
+
+        Assert.True(result.StructuredContent.HasValue);
+        var dataset = Assert.Single(
+            result.StructuredContent.Value
+                .GetProperty("data")
+                .GetProperty("datasets")
+                .EnumerateArray());
+        var value = Assert.Single(dataset.GetProperty("values").EnumerateArray());
+        Assert.Equal(JsonValueKind.Null, value.ValueKind);
+    }
+
+    [Fact]
+    public async Task Visualize_InvalidQuery_ReturnsErrorContent()
+    {
+        var result = await _tools.Visualize(
+            "SELECT * FROM MissingTable",
+            "Bar",
+            CancellationToken.None);
+
+        Assert.False(result.StructuredContent.HasValue);
+        var text = Assert.IsType<ModelContextProtocol.Protocol.TextContentBlock>(result.Content[0]).Text;
+        Assert.StartsWith("Error getting visualization:", text);
     }
 }
